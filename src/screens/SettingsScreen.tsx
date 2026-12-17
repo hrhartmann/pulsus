@@ -158,8 +158,8 @@ export function SettingsScreen() {
             {msg && <div className="animate-fade rounded-2xl bg-surface-2 p-3 text-center text-sm">{msg}</div>}
           </div>
           <p className="pt-3 text-xs text-faint">
-            El CSV trae 5 archivos: ejercicios, rutinas, historial, detalle del historial y mediciones de % de grasa. Separados por “;”, se abren directo en Excel. En Google
-            Sheets: Archivo → Importar.
+            El CSV trae 7 archivos: entrenamientos (con tus reps), peso, mediciones de % de grasa, ejercicios, rutinas anteriores, historial y su detalle. Separados por “;”, se
+            abren directo en Excel. En Google Sheets: Archivo → Importar.
           </p>
         </Section>
 
@@ -196,10 +196,21 @@ export function SettingsScreen() {
         open={confirmWipe}
         danger
         title="¿Borrar todo?"
-        message="Se borran rutinas, ejercicios, imágenes, historial y mediciones de este teléfono. No se puede deshacer."
+        message="Se borran entrenamientos, rutinas, ejercicios, imágenes, historial, peso y mediciones de este teléfono. No se puede deshacer."
         confirmLabel="Borrar todo"
         onConfirm={async () => {
-          await Promise.all([db.routines.clear(), db.exercises.clear(), db.sessions.clear(), db.images.clear(), db.measurements.clear()])
+          await Promise.all([
+            db.routines.clear(),
+            db.exercises.clear(),
+            db.sessions.clear(),
+            db.images.clear(),
+            db.measurements.clear(),
+            db.workouts.clear(),
+            db.workoutLogs.clear(),
+            db.plan.clear(),
+            db.days.clear(),
+            db.weights.clear(),
+          ])
           setConfirmWipe(false)
           flash('Datos borrados.')
         }}

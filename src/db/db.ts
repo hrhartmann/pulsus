@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { Measurement } from '../body/bodyfat'
+import type { DayMark, WeekPlan, WeightEntry, Workout, WorkoutLog } from '../workout/model'
 import type { Exercise, Routine, RoutineStep, Session, StoredImage } from '../types'
 
 /**
@@ -12,6 +13,11 @@ export const db = new Dexie('pulsus') as Dexie & {
   sessions: EntityTable<Session, 'id'>
   images: EntityTable<StoredImage, 'id'>
   measurements: EntityTable<Measurement, 'id'>
+  workouts: EntityTable<Workout, 'id'>
+  workoutLogs: EntityTable<WorkoutLog, 'id'>
+  plan: EntityTable<WeekPlan, 'id'>
+  days: EntityTable<DayMark, 'date'>
+  weights: EntityTable<WeightEntry, 'id'>
 }
 
 db.version(1).stores({
@@ -45,6 +51,15 @@ db.version(2)
 
 // v3: mediciones de composición corporal (plicómetro).
 db.version(3).stores({ measurements: 'id, date' })
+
+// v4 (Pulsus 1.0): entrenamientos por bloques, su historial, semana fija, días marcados y peso.
+db.version(4).stores({
+  workouts: 'id, name, createdAt',
+  workoutLogs: 'id, workoutId, date, startedAt',
+  plan: 'id',
+  days: 'date',
+  weights: 'id, date',
+})
 
 export function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()

@@ -16,6 +16,11 @@ import { PlayerScreen } from './screens/PlayerScreen'
 import { RoutineEditor } from './screens/RoutineEditor'
 import { RoutinesScreen } from './screens/RoutinesScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { PlanScreen } from './screens/PlanScreen'
+import { WorkoutLogDetail } from './screens/WorkoutLogDetail'
+import { WorkoutOverview } from './screens/WorkoutOverview'
+import { WorkoutSession } from './screens/WorkoutSession'
+import { loadActiveWorkout } from './workout/active'
 
 export default function App() {
   useEffect(() => {
@@ -28,6 +33,9 @@ export default function App() {
       <ResumeActive />
       <Switch>
         <Route path="/play/:id" component={PlayerScreen} />
+        <Route path="/sesion" component={WorkoutSession} />
+        <Route path="/entreno/:id/:action?" component={WorkoutOverview} />
+        <Route path="/registro/:id" component={WorkoutLogDetail} />
         <Route path="/rutina/:id" component={RoutineEditor} />
         <Route path="/ejercicio/:id" component={ExerciseEditor} />
         <Route path="/historial/:id" component={SessionDetail} />
@@ -41,7 +49,8 @@ export default function App() {
               <Route path="/historial" component={HistoryScreen} />
               <Route path="/cuerpo" component={BodyScreen} />
               <Route path="/ajustes" component={SettingsScreen} />
-              <Route component={RoutinesScreen} />
+              <Route path="/rutinas-anteriores" component={RoutinesScreen} />
+              <Route component={PlanScreen} />
             </Switch>
           </TabLayout>
         </Route>
@@ -56,19 +65,21 @@ function ResumeActive() {
   const [location, navigate] = useLocation()
   useEffect(() => {
     const active = loadActive()
-    if (active && !active.state.finishedAt && location === '/') navigate(`/play/${active.routine.id}`, { replace: true })
+    if (location !== '/') return
+    if (loadActiveWorkout()) navigate('/sesion', { replace: true })
+    else if (active && !active.state.finishedAt) navigate(`/play/${active.routine.id}`, { replace: true })
     // solo al abrir la app
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return null
 }
 
+/** Plan queda a la derecha, al alcance del pulgar. Ajustes está en el ⚙️ de Plan. */
 const TABS = [
-  { href: '/', label: 'Rutinas', icon: '⚡' },
-  { href: '/ejercicios', label: 'Ejercicios', icon: '💪' },
-  { href: '/historial', label: 'Historial', icon: '📈' },
+  { href: '/historial', label: 'Historial', icon: '📅' },
+  { href: '/ejercicios', label: 'Ejercicios', icon: '💪', also: ['/rutinas-anteriores'] },
   { href: '/cuerpo', label: 'Cuerpo', icon: '📏' },
-  { href: '/ajustes', label: 'Ajustes', icon: '⚙️' },
+  { href: '/', label: 'Plan', icon: '⚡', also: ['/ajustes'] },
 ]
 
 function TabLayout({ children }: { children: ReactNode }) {
@@ -76,10 +87,10 @@ function TabLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh pb-28">
       {children}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-bg/85 backdrop-blur-xl">
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg">
         <div className="mx-auto flex max-w-lg">
           {TABS.map((t) => {
-            const active = t.href === '/' ? location === '/' : location.startsWith(t.href)
+            const active = (t.href === '/' ? location === '/' : location.startsWith(t.href)) || (t.also ?? []).some((p) => location.startsWith(p))
             return (
               <Link key={t.href} href={t.href} className="press flex flex-1 flex-col items-center gap-0.5 pt-2.5 pb-1">
                 <span className={`text-xl transition ${active ? '' : 'opacity-40 grayscale'}`}>{t.icon}</span>
@@ -100,7 +111,7 @@ function UpdatePrompt() {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW()
-  if (!needRefresh || location.startsWith('/play')) return null
+  if (!needRefresh || location.startsWith('/play') || location.startsWith('/sesion')) return null
   return (
     <div className="animate-pop fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface-2 p-3 pl-4 shadow-2xl">
       <div className="flex-1 text-sm">Hay una versión nueva de Pulsus.</div>

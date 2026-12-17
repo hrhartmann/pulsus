@@ -1,4 +1,9 @@
-# Paquetes de rutinas (`pulsus-pack/1`)
+# Paquetes de rutinas (`pulsus-pack/1` y `/2`)
+
+> **`pulsus-pack/2` (actual):** agrega `workouts` (entrenamientos por bloques), `week` (semana fija) y
+> `repPresets` en ejercicios. Especificación completa para quien escribe paquetes: `SportWorld/PULSUS_GUIA_RUTINAS.md`.
+> Código: `src/workout/pack2.ts` (validación y conversión). Ejemplo: `public/plan-abc.pulsus.json`.
+> Un paquete `/2` puede traer también `routines` del formato `/1`. Lo de abajo describe `/1`.
 
 Especificación del formato para crear ejercicios y rutinas **fuera** de la app e importarlos.
 Pensado para que lo escriba una persona o un agente. La guía para agentes que crean rutinas

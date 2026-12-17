@@ -132,6 +132,20 @@ export function ExerciseEditor() {
           <div className="-mb-2">
             <Toggle checked={!!draft.defaultPerSide} onChange={(defaultPerSide) => set({ defaultPerSide })} label="Por lado" hint="Izquierda y derecha en cada serie." />
           </div>
+          <div className="pt-2">
+            <Field label="Botones rápidos de reps" hint="Separados por coma. Aparecen al anotar reps en un entrenamiento. Vacío: se sacan de la dosis.">
+              <input
+                className={inputCls}
+                inputMode="numeric"
+                placeholder="Ej: 8, 10, 12"
+                defaultValue={(draft.repPresets ?? []).join(', ')}
+                onBlur={(e) => {
+                  const list = [...new Set((e.target.value.match(/\d+/g) ?? []).map(Number).filter((n) => n > 0 && n <= 500))].slice(0, 6)
+                  set({ repPresets: list.length ? list : undefined })
+                }}
+              />
+            </Field>
+          </div>
         </div>
 
         <div className="space-y-4">

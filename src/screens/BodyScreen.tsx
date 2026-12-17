@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 import { Link } from 'wouter'
 import { FORMULAS, computeBody, type Measurement } from '../body/bodyfat'
 import { BigTitle, EmptyState, Ico } from '../components/ui'
-import { db } from '../db/db'
+import { db, newId } from '../db/db'
 import { shortDate } from '../lib/format'
 
 export const n1 = (v: number) => v.toFixed(1).replace('.', ',')
@@ -19,19 +20,25 @@ export function BodyScreen() {
     <div>
       <BigTitle
         right={
-          <Link href="/medicion/nueva" className="press mb-1 flex h-10 items-center gap-1 rounded-full bg-ink pr-4 pl-3 text-sm font-semibold text-bg">
-            {Ico.plus} Medir
+          <Link
+            href="/medicion/nueva"
+            aria-label="Medir % de grasa"
+            className="press mb-1 flex h-10 items-center gap-1 rounded-full bg-ink pr-4 pl-3 text-sm font-semibold text-bg"
+          >
+            {Ico.plus} % grasa
           </Link>
         }
       >
         Cuerpo
       </BigTitle>
       <div className="mx-auto max-w-lg space-y-3 px-4 pt-2">
+        <WeightCard />
         {list?.length === 0 && (
           <EmptyState emoji="📏" title="Mide tu % de grasa">
-            Con un plicómetro y 3 pliegues calculas tu porcentaje de grasa y llevas el registro. Toca <b>Medir</b> para empezar.
+            Con un plicómetro y 3 pliegues calculas tu porcentaje de grasa y llevas el registro. Toca <b>+ % grasa</b> para empezar.
           </EmptyState>
         )}
+        {list && list.length > 0 && <h2 className="pt-2 font-display text-lg font-bold tracking-wide text-muted uppercase">% de grasa</h2>}
 
         {latest && r && (
           <div className="rounded-3xl border border-line bg-surface p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, #ff4d5e22, transparent 60%)' }}>
@@ -148,5 +155,114 @@ function Trend({ list }: { list: Measurement[] }) {
         ))}
       </svg>
     </div>
+  )
+}
+
+/** Peso rápido: solo el número. Las mediciones de grasa también suman al gráfico. */
+function WeightCard() {
+  const weights = useLiveQuery(() => db.weights.orderBy('date').toArray(), [])
+  const measurements = useLiveQuery(() => db.measurements.orderBy('date').toArray(), [])
+  const [value, setValue] = useState('')
+  const [saved, setSaved] = useState(false)
+  if (!weights || !measurements) return null
+  const points = [
+    ...weights.map((w) => ({ date: w.date, kg: w.kg, id: w.id, quick: true })),
+    ...measurements.map((m) => ({ date: m.date, kg: m.weightKg, id: m.id, quick: false })),
+  ].sort((a, b) => a.date - b.date)
+  const last = points[points.length - 1]
+  const prev = points[points.length - 2]
+  const kg = parseFloat(value.replace(',', '.'))
+  const valid = Number.isFinite(kg) && kg > 20 && kg < 400
+
+  const save = async () => {
+    if (!valid) return
+    const now = Date.now()
+    await db.weights.add({ id: newId(), date: now, kg: Math.round(kg * 10) / 10, createdAt: now })
+    setValue('')
+    setSaved(true)
+    setTimeout(() => setSaved(false), 1500)
+  }
+
+  return (
+    <section className="rounded-3xl border border-line bg-surface p-4">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <div className="text-xs font-semibold tracking-wider text-muted uppercase">Peso</div>
+          {last ? (
+            <div className="flex items-baseline gap-2">
+              <span className="tabular font-display text-5xl leading-none font-bold">{n1(last.kg)}</span>
+              <span className="font-display text-xl font-bold text-muted">kg</span>
+              {prev && <span className={`text-sm font-semibold ${last.kg <= prev.kg ? 'text-green-400' : 'text-amber-300'}`}>{signed(last.kg - prev.kg)}</span>}
+            </div>
+          ) : (
+            <div className="text-sm text-muted">Anota tu peso cuando quieras. En ayunas es lo más comparable.</div>
+          )}
+          {last && <div className="text-xs text-faint">{shortDate(last.date)}</div>}
+        </div>
+        {points.length >= 2 && <Spark values={points.slice(-30).map((p) => p.kg)} />}
+      </div>
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void save()
+        }}
+      >
+        <div className="relative flex-1">
+          <input
+            inputMode="decimal"
+            aria-label="Peso en kilos"
+            placeholder={last ? n1(last.kg) : '75,0'}
+            className="tabular h-12 w-full rounded-2xl bg-surface-2 px-4 pr-10 font-display text-2xl font-bold outline-none placeholder:text-faint focus:ring-2 focus:ring-accent/60"
+            value={value}
+            onChange={(e) => setValue(e.target.value.replace(/[^0-9.,]/g, ''))}
+          />
+          <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-faint">kg</span>
+        </div>
+        <button type="submit" disabled={!valid} className="press h-12 rounded-2xl bg-accent px-5 font-semibold text-white disabled:opacity-40">
+          {saved ? '✓' : 'Guardar'}
+        </button>
+      </form>
+      {weights.length > 0 && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer text-muted">Registro de peso ({weights.length})</summary>
+          <div className="mt-2 divide-y divide-line/60">
+            {[...weights]
+              .reverse()
+              .slice(0, 30)
+              .map((w) => (
+                <div key={w.id} className="flex items-center gap-3 py-2">
+                  <span className="flex-1 text-muted">{shortDate(w.date)}</span>
+                  <span className="tabular font-semibold">{n1(w.kg)} kg</span>
+                  <button type="button" aria-label="Borrar" onClick={() => void db.weights.delete(w.id)} className="text-faint">
+                    {Ico.trash}
+                  </button>
+                </div>
+              ))}
+          </div>
+        </details>
+      )}
+    </section>
+  )
+}
+
+function Spark({ values }: { values: number[] }) {
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const W = 120
+  const H = 44
+  const x = (i: number) => (i * W) / (values.length - 1)
+  const y = (v: number) => (max === min ? H / 2 : 4 + ((max - v) * (H - 8)) / (max - min))
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden>
+      <path
+        d={values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}
+        fill="none"
+        stroke="var(--color-accent)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }

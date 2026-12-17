@@ -1,0 +1,628 @@
+{
+  "format": "pulsus-pack/2",
+  "name": "Plan A · B · C",
+  "description": "Plan de prueba para Pulsus 1.0. Las fichas de los ejercicios las completa el agente de rutinas.",
+  "exercises": [
+    {
+      "id": "scapular-pull",
+      "name": "Scapular pull",
+      "emoji": "🪝",
+      "color": "violet"
+    },
+    {
+      "id": "circulos-hombro-cadera",
+      "name": "Círculos de hombro y cadera",
+      "emoji": "🔄",
+      "color": "sky"
+    },
+    {
+      "id": "sentadilla",
+      "name": "Sentadilla",
+      "emoji": "🦵",
+      "color": "orange"
+    },
+    {
+      "id": "dominada-facil",
+      "name": "Dominada fácil",
+      "emoji": "🧗",
+      "color": "violet"
+    },
+    {
+      "id": "saltitos",
+      "name": "Saltitos",
+      "emoji": "🦘",
+      "color": "amber"
+    },
+    {
+      "id": "dominada-pronada",
+      "name": "Dominada pronada",
+      "emoji": "🧗",
+      "color": "violet"
+    },
+    {
+      "id": "zancada-inversa",
+      "name": "Zancada inversa",
+      "emoji": "🦵",
+      "color": "orange"
+    },
+    {
+      "id": "flexion-diamante",
+      "name": "Flexión diamante",
+      "emoji": "💎",
+      "color": "red"
+    },
+    {
+      "id": "rodillas-colgado",
+      "name": "Rodillas colgado",
+      "emoji": "🪝",
+      "color": "teal"
+    },
+    {
+      "id": "peso-muerto-rumano-una-pierna",
+      "name": "Peso muerto rumano a una pierna",
+      "emoji": "🦩",
+      "color": "orange"
+    },
+    {
+      "id": "cruzar-barras-mono",
+      "name": "Cruzar barras de mono",
+      "emoji": "🐒",
+      "color": "violet"
+    },
+    {
+      "id": "sentadilla-con-salto",
+      "name": "Sentadilla con salto",
+      "emoji": "⚡",
+      "color": "amber"
+    },
+    {
+      "id": "negativa-dominada",
+      "name": "Negativa de dominada",
+      "emoji": "🧗",
+      "color": "indigo"
+    },
+    {
+      "id": "plancha-lateral",
+      "name": "Plancha lateral",
+      "emoji": "📐",
+      "color": "teal"
+    },
+    {
+      "id": "dorsal-colgado",
+      "name": "Dorsal colgado",
+      "emoji": "🪝",
+      "color": "sky"
+    },
+    {
+      "id": "estiramiento-pecho",
+      "name": "Estiramiento de pecho",
+      "emoji": "🫁",
+      "color": "sky"
+    },
+    {
+      "id": "flexor-cadera",
+      "name": "Flexor de cadera",
+      "emoji": "🧘",
+      "color": "sky"
+    },
+    {
+      "id": "respiracion",
+      "name": "Respiración",
+      "emoji": "🌬️",
+      "color": "sky"
+    },
+    {
+      "id": "bici-trote-suave",
+      "name": "Bici o trote suave",
+      "emoji": "🚴",
+      "color": "green"
+    },
+    {
+      "id": "dominada-explosiva",
+      "name": "Dominada explosiva",
+      "emoji": "🚀",
+      "color": "violet"
+    },
+    {
+      "id": "salto-largo",
+      "name": "Salto largo",
+      "emoji": "🦘",
+      "color": "amber"
+    },
+    {
+      "id": "fondo-barra-recta",
+      "name": "Fondo en barra recta",
+      "emoji": "🔻",
+      "color": "red"
+    },
+    {
+      "id": "bulgara-muro",
+      "name": "Búlgara con pie en el muro",
+      "emoji": "🦵",
+      "color": "orange"
+    },
+    {
+      "id": "pike-pushup-muro",
+      "name": "Pike push-up con pies en el muro",
+      "emoji": "🔺",
+      "color": "red"
+    },
+    {
+      "id": "chin-up",
+      "name": "Chin-up",
+      "emoji": "🧗",
+      "color": "indigo"
+    },
+    {
+      "id": "hollow-body",
+      "name": "Hollow body",
+      "emoji": "🥚",
+      "color": "teal"
+    },
+    {
+      "id": "negativa-fondo",
+      "name": "Negativa de fondo",
+      "emoji": "🔻",
+      "color": "pink"
+    },
+    {
+      "id": "fondo-muro",
+      "name": "Fondo en muro",
+      "emoji": "🧱",
+      "color": "pink"
+    },
+    {
+      "id": "sprint-pasto",
+      "name": "Sprint en pasto / caminar",
+      "emoji": "🏃",
+      "color": "green"
+    },
+    {
+      "id": "archer-pushup",
+      "name": "Archer push-up",
+      "emoji": "🏹",
+      "color": "red"
+    },
+    {
+      "id": "dead-hang",
+      "name": "Dead hang",
+      "emoji": "🪝",
+      "color": "indigo"
+    },
+    {
+      "id": "bici-zona-2",
+      "name": "Bici zona 2",
+      "emoji": "🚴",
+      "color": "green"
+    },
+    {
+      "id": "sentadilla-profunda",
+      "name": "Sentadilla profunda sostenida",
+      "emoji": "🧘",
+      "color": "sky"
+    },
+    {
+      "id": "cadera-90-90",
+      "name": "90/90 de cadera",
+      "emoji": "🦿",
+      "color": "sky"
+    },
+    {
+      "id": "apertura-pecho",
+      "name": "Apertura de pecho",
+      "emoji": "🫁",
+      "color": "sky"
+    },
+    {
+      "id": "plancha",
+      "name": "Plancha",
+      "emoji": "🧱",
+      "color": "teal"
+    },
+    {
+      "id": "dead-bug",
+      "name": "Dead bug",
+      "emoji": "🪲",
+      "color": "teal"
+    },
+    {
+      "id": "bird-dog",
+      "name": "Bird dog",
+      "emoji": "🐦",
+      "color": "teal"
+    }
+  ],
+  "workouts": [
+    {
+      "id": "a",
+      "name": "A · Full body tracción",
+      "description": "~35 min + extra",
+      "emoji": "🅰️",
+      "color": "violet",
+      "blocks": [
+        {
+          "name": "Calentamiento",
+          "type": "free",
+          "estimatedMinutes": 5,
+          "items": [
+            {
+              "exercise": "scapular-pull",
+              "dose": "10"
+            },
+            {
+              "exercise": "circulos-hombro-cadera",
+              "dose": "10 c/u"
+            },
+            {
+              "exercise": "sentadilla",
+              "dose": "10"
+            },
+            {
+              "exercise": "dominada-facil",
+              "dose": "3"
+            }
+          ]
+        },
+        {
+          "name": "Fuerza",
+          "type": "emom",
+          "minutes": 10,
+          "note": "Min impar: dominada · min par: zancada",
+          "items": [
+            {
+              "exercise": "dominada-pronada",
+              "dose": "2–3"
+            },
+            {
+              "exercise": "zancada-inversa",
+              "dose": "8 por pierna"
+            }
+          ]
+        },
+        {
+          "name": "Superserie",
+          "type": "rounds",
+          "rounds": 3,
+          "restBetweenRounds": 60,
+          "items": [
+            {
+              "exercise": "flexion-diamante",
+              "dose": "8–12"
+            },
+            {
+              "exercise": "rodillas-colgado",
+              "dose": "8–12"
+            },
+            {
+              "exercise": "peso-muerto-rumano-una-pierna",
+              "dose": "8 por lado"
+            }
+          ]
+        },
+        {
+          "name": "Finisher",
+          "type": "amrap",
+          "minutes": 5,
+          "items": [
+            {
+              "exercise": "cruzar-barras-mono",
+              "dose": "ida y vuelta"
+            },
+            {
+              "exercise": "sentadilla-con-salto",
+              "dose": "10"
+            }
+          ]
+        },
+        {
+          "name": "Extra",
+          "role": "optional",
+          "type": "rounds",
+          "rounds": 3,
+          "items": [
+            {
+              "exercise": "negativa-dominada",
+              "dose": "3",
+              "note": "5 s bajando"
+            },
+            {
+              "exercise": "plancha-lateral",
+              "dose": "30 s por lado"
+            }
+          ]
+        },
+        {
+          "name": "Cierre",
+          "role": "cooldown",
+          "type": "timed",
+          "minutes": 5,
+          "items": [
+            {
+              "exercise": "dorsal-colgado",
+              "dose": "30 s"
+            },
+            {
+              "exercise": "estiramiento-pecho",
+              "dose": "30 s por lado"
+            },
+            {
+              "exercise": "flexor-cadera",
+              "dose": "30 s por lado"
+            },
+            {
+              "exercise": "respiracion",
+              "dose": "1'"
+            }
+          ]
+        },
+        {
+          "name": "Vuelta",
+          "role": "cooldown",
+          "type": "timed",
+          "minutes": 10,
+          "note": "10–20'. Aquí sí van las subidas.",
+          "items": [
+            {
+              "exercise": "bici-trote-suave",
+              "dose": "10–20'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "B · Full body empuje + potencia",
+      "description": "~35 min + extra",
+      "emoji": "🅱️",
+      "color": "red",
+      "blocks": [
+        {
+          "name": "Calentamiento",
+          "type": "free",
+          "estimatedMinutes": 5,
+          "items": [
+            {
+              "exercise": "scapular-pull",
+              "dose": "10"
+            },
+            {
+              "exercise": "circulos-hombro-cadera",
+              "dose": "10 c/u"
+            },
+            {
+              "exercise": "sentadilla",
+              "dose": "10"
+            },
+            {
+              "exercise": "dominada-facil",
+              "dose": "3"
+            },
+            {
+              "exercise": "saltitos",
+              "dose": "20 s"
+            }
+          ]
+        },
+        {
+          "name": "Potencia",
+          "type": "rounds",
+          "rounds": 4,
+          "restBetweenRounds": 75,
+          "note": "Descanso 60–90 s",
+          "items": [
+            {
+              "exercise": "dominada-explosiva",
+              "dose": "2"
+            },
+            {
+              "exercise": "salto-largo",
+              "dose": "2"
+            }
+          ]
+        },
+        {
+          "name": "Superserie",
+          "type": "rounds",
+          "rounds": 4,
+          "restBetweenRounds": 75,
+          "note": "Descanso 60–90 s",
+          "items": [
+            {
+              "exercise": "fondo-barra-recta",
+              "dose": "2"
+            },
+            {
+              "exercise": "bulgara-muro",
+              "dose": "8 por pierna"
+            }
+          ]
+        },
+        {
+          "name": "Circuito",
+          "type": "rounds",
+          "rounds": 3,
+          "restBetweenRounds": 60,
+          "items": [
+            {
+              "exercise": "pike-pushup-muro",
+              "dose": "6–10"
+            },
+            {
+              "exercise": "chin-up",
+              "dose": "4–6"
+            },
+            {
+              "exercise": "hollow-body",
+              "dose": "20–30 s"
+            }
+          ]
+        },
+        {
+          "name": "Remate de fondos",
+          "type": "free",
+          "estimatedMinutes": 4,
+          "items": [
+            {
+              "exercise": "negativa-fondo",
+              "dose": "2×3"
+            },
+            {
+              "exercise": "fondo-muro",
+              "dose": "10–15"
+            }
+          ]
+        },
+        {
+          "name": "Finisher",
+          "type": "intervals",
+          "work": 20,
+          "rest": 40,
+          "rounds": 6,
+          "items": [
+            {
+              "exercise": "sprint-pasto",
+              "dose": "20 s sprint / 40 s caminar"
+            }
+          ]
+        },
+        {
+          "name": "Extra",
+          "role": "optional",
+          "type": "rounds",
+          "rounds": 2,
+          "items": [
+            {
+              "exercise": "archer-pushup",
+              "dose": "4 por lado"
+            },
+            {
+              "exercise": "dead-hang",
+              "dose": "Máx"
+            }
+          ]
+        },
+        {
+          "name": "Cierre",
+          "role": "cooldown",
+          "type": "timed",
+          "minutes": 5,
+          "items": [
+            {
+              "exercise": "dorsal-colgado",
+              "dose": "30 s"
+            },
+            {
+              "exercise": "estiramiento-pecho",
+              "dose": "30 s por lado"
+            },
+            {
+              "exercise": "flexor-cadera",
+              "dose": "30 s por lado"
+            },
+            {
+              "exercise": "respiracion",
+              "dose": "1'"
+            }
+          ]
+        },
+        {
+          "name": "Vuelta",
+          "role": "cooldown",
+          "type": "timed",
+          "minutes": 10,
+          "note": "10–20'. Aquí sí van las subidas.",
+          "items": [
+            {
+              "exercise": "bici-trote-suave",
+              "dose": "10–20'"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "C · Bici + movilidad",
+      "description": "~60 min",
+      "emoji": "🚴",
+      "color": "green",
+      "blocks": [
+        {
+          "name": "Bici",
+          "type": "timed",
+          "minutes": 45,
+          "note": "40–60' (o trote 30–40')",
+          "items": [
+            {
+              "exercise": "bici-zona-2",
+              "dose": "40–60'"
+            }
+          ]
+        },
+        {
+          "name": "Movilidad",
+          "type": "free",
+          "estimatedMinutes": 10,
+          "items": [
+            {
+              "exercise": "sentadilla-profunda",
+              "dose": "sostenida"
+            },
+            {
+              "exercise": "cadera-90-90",
+              "dose": ""
+            },
+            {
+              "exercise": "dorsal-colgado",
+              "dose": ""
+            },
+            {
+              "exercise": "apertura-pecho",
+              "dose": ""
+            }
+          ]
+        },
+        {
+          "name": "Core",
+          "type": "rounds",
+          "rounds": 1,
+          "items": [
+            {
+              "exercise": "plancha",
+              "dose": "30–45 s"
+            },
+            {
+              "exercise": "dead-bug",
+              "dose": "8 por lado"
+            },
+            {
+              "exercise": "bird-dog",
+              "dose": "8 por lado"
+            }
+          ]
+        },
+        {
+          "name": "Cierre",
+          "role": "cooldown",
+          "type": "free",
+          "items": [
+            {
+              "exercise": "respiracion",
+              "dose": "respiración / estiramiento libre"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "week": {
+    "mon": "a",
+    "tue": "b",
+    "wed": "c",
+    "thu": "a",
+    "fri": "b",
+    "sat": null,
+    "sun": null
+  }
+}

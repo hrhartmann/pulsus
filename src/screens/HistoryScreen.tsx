@@ -1,75 +1,219 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'wouter'
-import { BigTitle, Button, Confirm, EmptyState, IconBadge, Ico, IconButton, TopBar } from '../components/ui'
+import { BigTitle, Button, Confirm, EmptyState, IconBadge, Ico, IconButton, Sheet, Toggle, TopBar } from '../components/ui'
 import { db } from '../db/db'
 import { clock, dur, shortDate, time } from '../lib/format'
-import type { Session } from '../types'
+import type { IconValue } from '../types'
+import { checkedDays, setDay } from '../workout/data'
+import { dayKey } from '../workout/model'
+import { mondayOf, weekMark } from '../workout/weekly'
 
 export function HistoryScreen() {
-  const sessions = useLiveQuery(() => db.sessions.orderBy('startedAt').reverse().toArray(), [])
-  const list = sessions ?? []
-
-  const startOfWeek = (() => {
+  const [, navigate] = useLocation()
+  const [month, setMonth] = useState(() => {
     const d = new Date()
-    d.setHours(0, 0, 0, 0)
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-    return d.getTime()
-  })()
-  const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime()
-  const week = list.filter((s) => s.startedAt >= startOfWeek)
-  const month = list.filter((s) => s.startedAt >= startOfMonth)
-  const monthMs = month.reduce((a, s) => a + s.durationMs, 0)
+    return new Date(d.getFullYear(), d.getMonth(), 1).getTime()
+  })
+  const [openDay, setOpenDay] = useState<string | null>(null)
+  const checked = useLiveQuery(checkedDays, [])
+  const legacy = useLiveQuery(() => db.sessions.orderBy('startedAt').reverse().toArray(), [])
+  const logs = useLiveQuery(() => db.workoutLogs.orderBy('startedAt').reverse().toArray(), [])
+  if (!checked || !legacy || !logs) return null
 
-  // Agrupar por mes
-  const groups = new Map<string, Session[]>()
-  const monthFmt = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' })
-  for (const s of list) {
-    const k = monthFmt.format(s.startedAt)
-    groups.set(k, [...(groups.get(k) ?? []), s])
+  // Sesiones de ambos tipos, más recientes primero.
+  const entries = [
+    ...logs.map((l) => ({
+      id: l.id,
+      href: `/registro/${l.id}`,
+      name: l.workoutName,
+      icon: l.icon,
+      color: l.color,
+      startedAt: l.startedAt,
+      durationMs: l.durationMs,
+      done: l.blocks.filter((b) => b.status === 'done').length,
+      total: l.blocks.length,
+      legacy: false,
+    })),
+    ...legacy.map((s) => ({
+      id: s.id,
+      href: `/historial/${s.id}`,
+      name: s.routineName,
+      icon: s.routineIcon,
+      color: s.routineColor,
+      startedAt: s.startedAt,
+      durationMs: s.durationMs,
+      done: s.completed ? 1 : 0,
+      total: 1,
+      legacy: true,
+    })),
+  ].sort((a, b) => b.startedAt - a.startedAt)
+
+  // Evaluar semanas desde la primera con datos.
+  const firstData = [...checked].sort()[0]
+  const today = dayKey(Date.now())
+  const weeks = calendarWeeks(month)
+  const monthName = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format(month)
+  const shift = (n: number) => {
+    const d = new Date(month)
+    setMonth(new Date(d.getFullYear(), d.getMonth() + n, 1).getTime())
   }
+  const dayEntries = openDay ? entries.filter((e) => dayKey(e.startedAt) === openDay) : []
 
   return (
     <div>
       <BigTitle>Historial</BigTitle>
       <div className="mx-auto max-w-lg px-4 pt-2">
-        <div className="grid grid-cols-3 gap-2">
-          <Stat value={week.length} label="esta semana" />
-          <Stat value={month.length} label="este mes" />
-          <Stat value={clock(monthMs / 1000).replace(/:\d\d$/, '')} label={monthMs >= 3_600_000 ? 'h:min este mes' : 'min este mes'} />
-        </div>
+        <section className="rounded-3xl bg-surface p-3">
+          <div className="mb-2 flex items-center justify-between px-1">
+            <button type="button" aria-label="Mes anterior" onClick={() => shift(-1)} className="press grid h-9 w-9 place-items-center rounded-full bg-white/6">
+              {Ico.back}
+            </button>
+            <div className="font-display text-xl font-bold tracking-wide uppercase">{monthName}</div>
+            <button type="button" aria-label="Mes siguiente" onClick={() => shift(1)} className="press grid h-9 w-9 rotate-180 place-items-center rounded-full bg-white/6">
+              {Ico.back}
+            </button>
+          </div>
+          <div className="grid grid-cols-[repeat(7,1fr)_2.25rem] gap-1 text-center text-[11px] font-semibold text-faint">
+            {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => (
+              <div key={i}>{d}</div>
+            ))}
+            <div>Sem</div>
+          </div>
+          <div className="mt-1 space-y-1">
+            {weeks.map((w) => {
+              const keys = w.map((d) => dayKey(d.getTime()))
+              const count = keys.filter((k) => checked.has(k)).length
+              const ended = keys[6] < today
+              const evaluate = ended && firstData && keys[6] >= firstData
+              const mark = weekMark(count)
+              return (
+                <div key={keys[0]} className="grid grid-cols-[repeat(7,1fr)_2.25rem] gap-1">
+                  {w.map((d, i) => {
+                    const k = keys[i]
+                    const inMonth = d.getMonth() === new Date(month).getMonth()
+                    const on = checked.has(k)
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setOpenDay(k)}
+                        className={`press relative grid aspect-square place-items-center rounded-xl text-sm font-semibold ${inMonth ? '' : 'opacity-30'} ${on ? 'bg-green-500/20 text-green-300' : 'bg-white/4'} ${k === today ? 'ring-2 ring-ink/60' : ''}`}
+                      >
+                        {on ? <span className="text-lg leading-none">✓</span> : d.getDate()}
+                        {on && <span className="absolute top-0.5 right-1 text-[9px] text-green-300/70">{d.getDate()}</span>}
+                      </button>
+                    )
+                  })}
+                  <div className="grid place-items-center" title={evaluate ? mark.label : undefined}>
+                    {evaluate ? (
+                      <span className="font-display text-2xl leading-none font-bold" style={{ color: mark.color }}>
+                        {mark.symbol}
+                      </span>
+                    ) : keys[0] <= today && keys[6] >= today ? (
+                      <span className="text-[11px] font-semibold text-muted">{count}/4</span>
+                    ) : null}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          <div className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 px-1 text-[11px] text-muted">
+            {[0, 1, 2, 3, 4, 5].map((n) => (
+              <span key={n}>
+                <b style={{ color: weekMark(n).color }}>{weekMark(n).symbol}</b> {n === 5 ? '5+' : n}
+              </span>
+            ))}
+          </div>
+        </section>
+        <p className="mt-2 text-center text-xs text-faint">Toca un día para marcar que hiciste deporte. Al terminar una sesión en la app se marca solo.</p>
 
-        {list.length === 0 && (
-          <EmptyState emoji="📈" title="Sin registros">
-            Cada rutina que hagas queda guardada aquí, tal como la hiciste.
+        <h2 className="mt-6 mb-2 font-display text-lg font-bold tracking-wide text-muted uppercase">Sesiones</h2>
+        {entries.length === 0 && (
+          <EmptyState emoji="📈" title="Sin sesiones">
+            Cada entrenamiento que hagas queda guardado aquí, tal como lo hiciste.
           </EmptyState>
         )}
-
-        {[...groups.entries()].map(([month, items]) => (
-          <div key={month} className="mt-6">
-            <h2 className="mb-2 font-display text-lg font-bold tracking-wide text-muted uppercase">{month}</h2>
-            <div className="space-y-2">
-              {items.map((s) => (
-                <Link key={s.id} href={`/historial/${s.id}`} className="press flex items-center gap-3 rounded-2xl bg-surface p-3">
-                  <IconBadge icon={s.routineIcon} colorKey={s.routineColor} size={46} />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-semibold">{s.routineName}</div>
-                    <div className="text-sm text-muted">
-                      {shortDate(s.startedAt)} · {time(s.startedAt)}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="tabular font-display text-xl font-bold">{clock(s.durationMs / 1000)}</div>
-                    <div className={`text-xs font-semibold ${s.completed ? 'text-green-400' : 'text-amber-400'}`}>{s.completed ? '✓ completa' : 'incompleta'}</div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
+        <div className="space-y-2">
+          {entries.slice(0, 60).map((e) => (
+            <EntryRow key={e.id} e={e} />
+          ))}
+        </div>
       </div>
+
+      <Sheet open={openDay !== null} onClose={() => setOpenDay(null)} title={openDay ? longDate(openDay) : ''}>
+        {openDay && (
+          <div className="space-y-3 pt-1 pb-2">
+            <Toggle
+              checked={checked.has(openDay)}
+              onChange={(v) => void setDay(openDay, v)}
+              label="Hice deporte este día"
+              hint="Cuenta para la evaluación de la semana. No tiene que ser una rutina de la app."
+            />
+            {dayEntries.map((e) => (
+              <button key={e.id} type="button" onClick={() => navigate(e.href)} className="block w-full text-left">
+                <EntryRow e={e} asDiv />
+              </button>
+            ))}
+          </div>
+        )}
+      </Sheet>
     </div>
   )
+}
+
+type Entry = { id: string; href: string; name: string; icon: IconValue; color: string; startedAt: number; durationMs: number; done: number; total: number; legacy: boolean }
+
+function EntryRow({ e, asDiv }: { e: Entry; asDiv?: boolean }) {
+  const inner = (
+    <>
+      <IconBadge icon={e.icon} colorKey={e.color} size={46} />
+      <div className="min-w-0 flex-1">
+        <div className="truncate font-semibold">{e.name}</div>
+        <div className="text-sm text-muted">
+          {shortDate(e.startedAt)} · {time(e.startedAt)}
+          {e.legacy && ' · rutina anterior'}
+        </div>
+      </div>
+      <div className="text-right">
+        <div className="tabular font-display text-xl font-bold">{clock(e.durationMs / 1000)}</div>
+        {!e.legacy && (
+          <div className="text-xs text-muted">
+            {e.done}/{e.total} bloques
+          </div>
+        )}
+      </div>
+    </>
+  )
+  if (asDiv) return <div className="flex items-center gap-3 rounded-2xl bg-surface-2 p-3">{inner}</div>
+  return (
+    <Link href={e.href} className="press flex items-center gap-3 rounded-2xl bg-surface p-3">
+      {inner}
+    </Link>
+  )
+}
+
+/** Semanas (lunes a domingo) que cubren el mes. */
+function calendarWeeks(monthStart: number): Date[][] {
+  const first = mondayOf(monthStart)
+  const m = new Date(monthStart).getMonth()
+  const weeks: Date[][] = []
+  const d = new Date(first)
+  do {
+    const w: Date[] = []
+    for (let i = 0; i < 7; i++) {
+      w.push(new Date(d))
+      d.setDate(d.getDate() + 1)
+    }
+    weeks.push(w)
+  } while (d.getMonth() === m)
+  return weeks
+}
+
+function longDate(key: string): string {
+  const [y, mo, da] = key.split('-').map(Number)
+  const s = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(y, mo - 1, da))
+  return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
 function Stat({ value, label }: { value: string | number; label: string }) {

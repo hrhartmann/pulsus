@@ -41,11 +41,12 @@ export function MeasurementEditor() {
       if (isNew) {
         // Parte con los datos de la última medición para no volver a escribirlos.
         const last = await db.measurements.orderBy('date').last()
+        const lastWeight = await db.weights.orderBy('date').last()
         setD({
           date: dateInput(Date.now()),
           sex: last?.sex ?? 'male',
           age: str(last?.age),
-          weight: str(last?.weightKg),
+          weight: str(lastWeight && (!last || lastWeight.date > last.date) ? lastWeight.kg : last?.weightKg),
           height: str(last?.heightCm),
           formula: last?.formula ?? 'jp3',
           folds: {},

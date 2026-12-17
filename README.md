@@ -1,6 +1,6 @@
 # Pulsus
 
-App de timers para entrenar, instalable en iPhone (PWA). Armas rutinas con tus ejercicios, le das ▶ y la app
+App de entrenamiento instalable en iPhone (PWA). Desde v0.9: entrenamientos por bloques (EMOM, AMRAP, vueltas, intervalos), plan semanal, calendario y registro de reps. Armas rutinas con tus ejercicios, le das ▶ y la app
 encadena todo: ejercicios por tiempo que avanzan solos, ejercicios por repeticiones que esperan a que toques
 **Listo**, descansos explícitos con timer y bips, y un timer general que corre desde que empiezas.
 

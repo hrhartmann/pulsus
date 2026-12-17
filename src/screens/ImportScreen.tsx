@@ -25,7 +25,13 @@ export function ImportScreen() {
     void (async () => {
       let text: string
       try {
-        text = data === 'archivo' ? (pendingText ?? '') : decodePackParam(data)
+        if (data === 'archivo') text = pendingText ?? ''
+        // `@nombre`: paquete publicado junto a la app (ej: #/importar/@plan-abc → ./plan-abc.pulsus.json).
+        else if (data.startsWith('@') && /^@[a-z0-9-]+$/.test(data)) {
+          const res = await fetch(`${location.pathname.replace(/[^/]*$/, '')}${data.slice(1)}.pulsus.json`, { cache: 'no-store' })
+          if (!res.ok) throw new Error()
+          text = await res.text()
+        } else text = decodePackParam(data)
       } catch {
         setPreview({ error: 'Este link no se pudo leer.' })
         return
@@ -82,14 +88,25 @@ export function ImportScreen() {
 
         {plan && (
           <div className="mt-5 grid grid-cols-2 gap-2">
-            <Stat n={plan.summary.routinesCreated} label="rutinas nuevas" />
-            <Stat n={plan.summary.routinesUpdated} label="rutinas que se reemplazan" warn={plan.summary.routinesUpdated > 0} />
+            {(pack.workouts ?? []).length > 0 && (
+              <>
+                <Stat n={plan.summary.workoutsCreated} label="entrenamientos nuevos" />
+                <Stat n={plan.summary.workoutsUpdated} label="entrenamientos que se reemplazan" warn={plan.summary.workoutsUpdated > 0} />
+              </>
+            )}
+            {(pack.routines ?? []).length > 0 && (
+              <>
+                <Stat n={plan.summary.routinesCreated} label="rutinas nuevas" />
+                <Stat n={plan.summary.routinesUpdated} label="rutinas que se reemplazan" warn={plan.summary.routinesUpdated > 0} />
+              </>
+            )}
             <Stat n={plan.summary.exercisesCreated} label="ejercicios nuevos" />
             <Stat n={plan.summary.exercisesUpdated} label="ejercicios que se actualizan" />
           </div>
         )}
-        {plan && plan.summary.routinesUpdated > 0 && (
-          <p className="mt-2 text-sm text-amber-300/90">Las rutinas que ya tenías con el mismo id se reemplazan por las del paquete. Tu historial y tus imágenes no cambian.</p>
+        {plan?.week && <p className="mt-2 text-sm text-amber-300/90">Este paquete trae una semana: reemplaza tu plan semanal actual.</p>}
+        {plan && plan.summary.routinesUpdated + plan.summary.workoutsUpdated > 0 && (
+          <p className="mt-2 text-sm text-amber-300/90">Lo que ya tenías con el mismo id se reemplazan por las del paquete. Tu historial y tus imágenes no cambian.</p>
         )}
 
         {validation.warnings.length > 0 && (
@@ -106,10 +123,21 @@ export function ImportScreen() {
         )}
 
         <div className="mt-6 space-y-3">
+          {(pack.workouts ?? []).map((w) => (
+            <div key={w.id} className="rounded-3xl bg-surface p-4">
+              <div className="flex items-center gap-3">
+                <IconBadge icon={{ kind: 'emoji', value: w.emoji || '🏋️' }} colorKey={w.color ?? colorFor(w.id)} size={44} />
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-semibold">{w.name}</div>
+                  <div className="truncate text-sm text-muted">{w.blocks.map((b) => b.name).join(' · ')}</div>
+                </div>
+              </div>
+            </div>
+          ))}
           {(pack.routines ?? []).map((r) => (
             <RoutinePreview key={r.id} routine={r} exName={(id) => exById.get(id)?.name ?? id} exEmoji={(id) => exById.get(id)?.emoji} />
           ))}
-          {(pack.routines ?? []).length === 0 && (pack.exercises ?? []).length > 0 && (
+          {(pack.routines ?? []).length === 0 && (pack.workouts ?? []).length === 0 && (pack.exercises ?? []).length > 0 && (
             <div className="rounded-2xl bg-surface p-4 text-sm text-muted">Solo trae ejercicios: {(pack.exercises ?? []).map((e) => e.name).join(', ')}.</div>
           )}
         </div>
@@ -123,7 +151,7 @@ export function ImportScreen() {
               if (!plan) return
               setBusy(true)
               await applyPlan(plan)
-              navigate(plan.routines.length === 1 ? `/rutina/${plan.routines[0].id}` : '/', { replace: true })
+              navigate(plan.workouts.length === 0 && plan.routines.length === 1 ? `/rutina/${plan.routines[0].id}` : '/', { replace: true })
             }}
           >
             {plan ? 'Importar' : 'No se puede importar'}

@@ -16,17 +16,19 @@ export async function previewPack(text: string): Promise<PackPreview | { error: 
   } catch (e) {
     return { error: `No es un JSON válido: ${(e as Error).message}` }
   }
-  const [exercises, routines] = await Promise.all([db.exercises.toArray(), db.routines.toArray()])
+  const [exercises, routines, workouts] = await Promise.all([db.exercises.toArray(), db.routines.toArray(), db.workouts.toArray()])
   const validation = validatePack(data, new Set(exercises.map((e) => e.id)))
   const pack = data as Pack
-  const plan = validation.errors.length ? null : planImport(pack, exercises, routines)
+  const plan = validation.errors.length ? null : planImport(pack, exercises, routines, Date.now(), workouts)
   return { pack, validation, plan }
 }
 
 export async function applyPlan(plan: ImportPlan): Promise<void> {
-  await db.transaction('rw', db.exercises, db.routines, async () => {
+  await db.transaction('rw', [db.exercises, db.routines, db.workouts, db.plan], async () => {
     await db.exercises.bulkPut(plan.exercises)
     await db.routines.bulkPut(plan.routines)
+    await db.workouts.bulkPut(plan.workouts)
+    if (plan.week) await db.plan.put(plan.week)
   })
 }
 

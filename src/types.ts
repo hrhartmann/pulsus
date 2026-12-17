@@ -31,6 +31,8 @@ export interface Exercise {
   defaultSeconds: number
   defaultReps: number
   defaultPerSide?: boolean
+  /** Botones rápidos para anotar reps (Pulsus 1.0). Si no hay, se sacan de la dosis. */
+  repPresets?: number[]
   createdAt: number
   updatedAt: number
 }

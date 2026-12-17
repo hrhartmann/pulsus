@@ -1,5 +1,6 @@
 import { FORMULAS, SITE_INFO, computeBody, type Measurement, type SkinfoldSite } from '../body/bodyfat'
 import { db, normalizeExercise, normalizeRoutine } from '../db/db'
+import type { DayMark, WeekPlan, WeightEntry, Workout, WorkoutLog } from '../workout/model'
 import type { Exercise, IconValue, Routine, Session } from '../types'
 import { clock, isoLocal } from './format'
 
@@ -13,6 +14,12 @@ interface Backup {
   version: 1 | 2
   /** Desde v0.3. Puede no venir en respaldos anteriores. */
   measurements?: Measurement[]
+  /** Desde 1.0. */
+  workouts?: Workout[]
+  workoutLogs?: WorkoutLog[]
+  plan?: WeekPlan[]
+  days?: DayMark[]
+  weights?: WeightEntry[]
   exportedAt: string
   exercises: Exercise[]
   routines: Routine[]
@@ -28,6 +35,13 @@ export async function buildBackup(): Promise<Blob> {
     db.images.toArray(),
     db.measurements.toArray(),
   ])
+  const [workouts, workoutLogs, plan, days, weights] = await Promise.all([
+    db.workouts.toArray(),
+    db.workoutLogs.toArray(),
+    db.plan.toArray(),
+    db.days.toArray(),
+    db.weights.toArray(),
+  ])
   const backup: Backup = {
     app: 'pulsus',
     version: 2,
@@ -36,6 +50,11 @@ export async function buildBackup(): Promise<Blob> {
     routines,
     sessions,
     measurements,
+    workouts,
+    workoutLogs,
+    plan,
+    days,
+    weights,
     images: await Promise.all(images.map(async (i) => ({ id: i.id, mime: i.mime, data: await blobToBase64(i.blob) }))),
   }
   return new Blob([JSON.stringify(backup)], { type: 'application/json' })
@@ -46,8 +65,13 @@ export async function restoreBackup(file: File): Promise<{ exercises: number; ro
   const data = JSON.parse(await file.text()) as Backup
   if (data.app !== 'pulsus') throw new Error('Este archivo no es un respaldo de Pulsus.')
   const images = data.images.map((i) => ({ id: i.id, mime: i.mime, blob: base64ToBlob(i.data, i.mime) }))
-  await db.transaction('rw', [db.exercises, db.routines, db.sessions, db.images, db.measurements], async () => {
+  await db.transaction('rw', [db.exercises, db.routines, db.sessions, db.images, db.measurements, db.workouts, db.workoutLogs, db.plan, db.days, db.weights], async () => {
     if (data.measurements) await db.measurements.bulkPut(data.measurements)
+    if (data.workouts) await db.workouts.bulkPut(data.workouts)
+    if (data.workoutLogs) await db.workoutLogs.bulkPut(data.workoutLogs)
+    if (data.plan) await db.plan.bulkPut(data.plan)
+    if (data.days) await db.days.bulkPut(data.days)
+    if (data.weights) await db.weights.bulkPut(data.weights)
     await db.images.bulkPut(images)
     await db.exercises.bulkPut(data.exercises.map(normalizeExercise))
     await db.routines.bulkPut(data.routines.map(normalizeRoutine))
@@ -235,7 +259,32 @@ export async function buildCsvFiles(): Promise<File[]> {
     }),
   ])
 
+  const [wlogs, weightList] = await Promise.all([db.workoutLogs.orderBy('startedAt').toArray(), db.weights.orderBy('date').toArray()])
+  const entrenamientos = csv([
+    ['sesion_id', 'fecha', 'entrenamiento', 'bloque', 'tipo', 'estado', 'vueltas', 'tiempo_seg', 'ejercicio', 'dosis', 'reps'],
+    ...wlogs.flatMap((l) =>
+      l.blocks.flatMap((b) =>
+        (b.items.length ? b.items : [null]).map((it) => [
+          l.id,
+          isoLocal(l.startedAt),
+          l.workoutName,
+          b.name,
+          b.type,
+          b.status === 'done' ? 'hecho' : b.status === 'skipped' ? 'saltado' : 'pendiente',
+          b.roundsDone || '',
+          Math.round(b.elapsedMs / 1000),
+          it?.name ?? '',
+          it?.dose ?? '',
+          it?.reps.join(' ') ?? '',
+        ]),
+      ),
+    ),
+  ])
+  const peso = csv([['fecha', 'peso_kg'], ...weightList.map((w) => [isoLocal(w.date), String(w.kg).replace('.', ',')])])
+
   return [
+    new File([entrenamientos], `pulsus-entrenamientos-${stamp}.csv`, { type: 'text/csv' }),
+    new File([peso], `pulsus-peso-${stamp}.csv`, { type: 'text/csv' }),
     new File([mediciones], `pulsus-mediciones-${stamp}.csv`, { type: 'text/csv' }),
     new File([ejercicios], `pulsus-ejercicios-${stamp}.csv`, { type: 'text/csv' }),
     new File([rutinas], `pulsus-rutinas-${stamp}.csv`, { type: 'text/csv' }),

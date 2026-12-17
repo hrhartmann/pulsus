@@ -60,7 +60,7 @@ describe('validatePack', () => {
 describe('planImport', () => {
   it('crea todo la primera vez y convierte al modelo de la app', () => {
     const plan = planImport(example, [], [], 1000)
-    expect(plan.summary).toEqual({ exercisesCreated: 4, exercisesUpdated: 0, routinesCreated: 1, routinesUpdated: 0 })
+    expect(plan.summary).toEqual({ exercisesCreated: 4, exercisesUpdated: 0, routinesCreated: 1, routinesUpdated: 0, workoutsCreated: 0, workoutsUpdated: 0 })
     const r = plan.routines[0]
     expect(r.blocks.map((b) => b.name)).toEqual(['Calentamiento', 'Test', 'Principal', 'Core'])
     const segs = expandRoutine(r, new Map(plan.exercises.map((e) => [e.id, e])))
@@ -72,7 +72,7 @@ describe('planImport', () => {
     const first = planImport(example, [], [], 1000)
     const mine: Exercise[] = first.exercises.map((e) => (e.id === 'dominada-pronada' ? { ...e, techniqueImageId: 'img1' } : e))
     const second = planImport(example, mine, first.routines, 2000)
-    expect(second.summary).toEqual({ exercisesCreated: 0, exercisesUpdated: 4, routinesCreated: 0, routinesUpdated: 1 })
+    expect(second.summary).toEqual({ exercisesCreated: 0, exercisesUpdated: 4, routinesCreated: 0, routinesUpdated: 1, workoutsCreated: 0, workoutsUpdated: 0 })
     expect(second.exercises.find((e) => e.id === 'dominada-pronada')?.techniqueImageId).toBe('img1')
     expect(second.routines[0].createdAt).toBe(1000)
   })

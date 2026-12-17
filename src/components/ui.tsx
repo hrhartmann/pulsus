@@ -58,7 +58,7 @@ export function IconBadge({ icon, colorKey, size = 48, className = '' }: { icon:
 
 export function TopBar({ title, left, right, sub }: { title: ReactNode; left?: ReactNode; right?: ReactNode; sub?: ReactNode }) {
   return (
-    <header className="pt-safe sticky top-0 z-20 border-b border-line/60 bg-bg/85 px-4 pb-3 backdrop-blur-xl">
+    <header className="pt-safe sticky top-0 z-20 border-b border-line bg-bg px-4 pb-3">
       <div className="flex min-h-10 items-center gap-2">
         <div className="flex min-w-10 justify-start">{left}</div>
         <div className="min-w-0 flex-1 text-center">

@@ -11,7 +11,8 @@ export async function seedIfFirstRun(): Promise<void> {
     return
   }
   const count = await db.exercises.count()
-  if (count === 0) await loadExamples()
+  // Desde 1.0 no se cargan las rutinas por pasos de ejemplo: Plan ofrece cargar el plan A · B · C.
+  void count
   try {
     localStorage.setItem(SEEDED_KEY, '1')
   } catch {

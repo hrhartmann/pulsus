@@ -36,7 +36,7 @@ export function RoutinesScreen() {
           </Link>
         }
       >
-        Rutinas
+        Anteriores
       </BigTitle>
 
       <div className="mx-auto max-w-lg space-y-3 px-4 pt-2">

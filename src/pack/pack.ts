@@ -11,8 +11,11 @@
  */
 import { COLOR_KEYS } from '../lib/colors'
 import type { Block, Exercise, ExerciseMode, ExerciseStep, Routine, RoutineStep } from '../types'
+import type { WeekPlan, Workout } from '../workout/model'
+import { type PackWeek, type PackWorkout, planWeek, planWorkouts, validateWorkouts } from '../workout/pack2'
 
-export const PACK_FORMAT = 'pulsus-pack/1'
+export const PACK_FORMAT = 'pulsus-pack/2'
+export const PACK_FORMATS = ['pulsus-pack/1', 'pulsus-pack/2']
 
 export interface PackExercise {
   id: string
@@ -27,6 +30,7 @@ export interface PackExercise {
   seconds?: number
   reps?: number
   perSide?: boolean
+  repPresets?: number[]
 }
 
 export interface PackExerciseStep {
@@ -63,11 +67,16 @@ export interface PackRoutine {
 }
 
 export interface Pack {
-  format: typeof PACK_FORMAT
+  format: 'pulsus-pack/1' | 'pulsus-pack/2'
   name?: string
   description?: string
   exercises?: PackExercise[]
+  /** Rutinas por pasos (v0). */
   routines?: PackRoutine[]
+  /** Entrenamientos por bloques (pulsus-pack/2). */
+  workouts?: PackWorkout[]
+  /** Semana fija (pulsus-pack/2). */
+  week?: PackWeek
 }
 
 export interface Validation {
@@ -81,8 +90,8 @@ export interface Validation {
 
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/
 const KEYS = {
-  pack: ['format', 'name', 'description', 'exercises', 'routines'],
-  exercise: ['id', 'name', 'emoji', 'color', 'description', 'tips', 'easier', 'harder', 'mode', 'seconds', 'reps', 'perSide'],
+  pack: ['format', 'name', 'description', 'exercises', 'routines', 'workouts', 'week'],
+  exercise: ['id', 'name', 'emoji', 'color', 'description', 'tips', 'easier', 'harder', 'mode', 'seconds', 'reps', 'perSide', 'repPresets'],
   routine: ['id', 'name', 'description', 'emoji', 'color', 'prepSeconds', 'blocks'],
   block: ['name', 'steps'],
   exStep: ['exercise', 'seconds', 'reps', 'max', 'sets', 'restBetweenSets', 'perSide', 'note'],
@@ -100,7 +109,9 @@ export function validatePack(data: unknown, knownExerciseIds: Set<string> = new 
   const warn = (path: string, msg: string) => warnings.push(`${path}: ${msg}`)
 
   if (!isObj(data)) return { errors: ['El archivo no es un objeto JSON.'], warnings }
-  if (data.format !== PACK_FORMAT) err('format', `debe ser "${PACK_FORMAT}"`)
+  if (!PACK_FORMATS.includes(data.format as string)) err('format', `debe ser "${PACK_FORMAT}"`)
+  const v2 = data.format === 'pulsus-pack/2'
+  if (!v2 && (data.workouts !== undefined || data.week !== undefined)) err('format', '"workouts" y "week" necesitan "format": "pulsus-pack/2"')
   extraKeys(data, KEYS.pack, 'paquete', warn)
   optString(data, 'name', 'name', err, 80)
   optString(data, 'description', 'description', err, 500)
@@ -109,7 +120,8 @@ export function validatePack(data: unknown, knownExerciseIds: Set<string> = new 
   const routines = data.routines ?? []
   if (!Array.isArray(exercises)) err('exercises', 'debe ser una lista')
   if (!Array.isArray(routines)) err('routines', 'debe ser una lista')
-  if (Array.isArray(exercises) && Array.isArray(routines) && exercises.length + routines.length === 0) err('paquete', 'no trae ejercicios ni rutinas')
+  if (Array.isArray(exercises) && Array.isArray(routines) && exercises.length + routines.length === 0 && !Array.isArray(data.workouts))
+    err('paquete', 'no trae ejercicios ni rutinas')
 
   const exIds = new Set<string>()
   if (Array.isArray(exercises)) {
@@ -130,8 +142,11 @@ export function validatePack(data: unknown, knownExerciseIds: Set<string> = new 
       optInt(e, 'seconds', `${label}.seconds`, 1, 3600, err)
       optInt(e, 'reps', `${label}.reps`, 1, 1000, err)
       optBool(e, 'perSide', `${label}.perSide`, err)
+      if (e.repPresets !== undefined && (!Array.isArray(e.repPresets) || e.repPresets.some((n) => !Number.isInteger(n) || n < 0 || n > 1000)))
+        err(`${label}.repPresets`, 'debe ser una lista de enteros, ej: [8, 10, 12]')
     })
   }
+  validateWorkouts(data.workouts, data.week, new Set([...exIds, ...knownExerciseIds]), err, warn)
 
   const routineIds = new Set<string>()
   if (Array.isArray(routines)) {
@@ -247,7 +262,16 @@ function optColor(o: Record<string, unknown>, path: string, err: (p: string, m: 
 export interface ImportPlan {
   exercises: Exercise[]
   routines: Routine[]
-  summary: { exercisesCreated: number; exercisesUpdated: number; routinesCreated: number; routinesUpdated: number }
+  workouts: Workout[]
+  week: WeekPlan | null
+  summary: {
+    exercisesCreated: number
+    exercisesUpdated: number
+    routinesCreated: number
+    routinesUpdated: number
+    workoutsCreated: number
+    workoutsUpdated: number
+  }
 }
 
 const norm = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -267,7 +291,7 @@ export function colorFor(id: string): string {
  * - Rutinas: se busca por id. Si existe, se reemplazan sus bloques (las ediciones hechas en el teléfono se pierden).
  *   El historial nunca se toca.
  */
-export function planImport(pack: Pack, existingExercises: Exercise[], existingRoutines: Routine[], now = Date.now()): ImportPlan {
+export function planImport(pack: Pack, existingExercises: Exercise[], existingRoutines: Routine[], now = Date.now(), existingWorkouts: Workout[] = []): ImportPlan {
   const byId = new Map(existingExercises.map((e) => [e.id, e]))
   const byName = new Map(existingExercises.map((e) => [norm(e.name), e]))
   const idMap = new Map<string, string>()
@@ -300,6 +324,7 @@ export function planImport(pack: Pack, existingExercises: Exercise[], existingRo
     if (pe.seconds) ex.defaultSeconds = pe.seconds
     if (pe.reps) ex.defaultReps = pe.reps
     if (pe.perSide !== undefined) ex.defaultPerSide = pe.perSide
+    if (pe.repPresets) ex.repPresets = pe.repPresets
     exercises.push(ex)
     if (existing) exercisesUpdated++
     else exercisesCreated++
@@ -352,7 +377,14 @@ export function planImport(pack: Pack, existingExercises: Exercise[], existingRo
     else routinesCreated++
   }
 
-  return { exercises, routines, summary: { exercisesCreated, exercisesUpdated, routinesCreated, routinesUpdated } }
+  const w = planWorkouts(pack.workouts, idMap, existingWorkouts, colorFor, now)
+  return {
+    exercises,
+    routines,
+    workouts: w.workouts,
+    week: planWeek(pack.week, now),
+    summary: { exercisesCreated, exercisesUpdated, routinesCreated, routinesUpdated, workoutsCreated: w.created, workoutsUpdated: w.updated },
+  }
 }
 
 // ---------------------------------------------------------------------------

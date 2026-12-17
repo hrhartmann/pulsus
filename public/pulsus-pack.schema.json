@@ -1,26 +1,94 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hrhartmann.github.io/pulsus/pulsus-pack.schema.json",
-  "title": "Paquete de rutinas Pulsus (pulsus-pack/1)",
+  "title": "Paquete de entrenamientos Pulsus (pulsus-pack/1 y /2)",
   "description": "Ejercicios y rutinas para importar en Pulsus. La app valida además que cada paso use un ejercicio existente y que los ids no se repitan.",
   "type": "object",
   "required": ["format"],
   "additionalProperties": false,
   "properties": {
-    "format": { "const": "pulsus-pack/1" },
-    "name": { "type": "string", "maxLength": 80 },
-    "description": { "type": "string", "maxLength": 500 },
-    "exercises": { "type": "array", "items": { "$ref": "#/$defs/exercise" } },
-    "routines": { "type": "array", "items": { "$ref": "#/$defs/routine" } }
+    "format": {
+      "enum": ["pulsus-pack/1", "pulsus-pack/2"]
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exercise"
+      }
+    },
+    "routines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/routine"
+      }
+    },
+    "workouts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/workout"
+      },
+      "description": "Solo en pulsus-pack/2."
+    },
+    "week": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mon": {
+          "type": ["string", "null"]
+        },
+        "tue": {
+          "type": ["string", "null"]
+        },
+        "wed": {
+          "type": ["string", "null"]
+        },
+        "thu": {
+          "type": ["string", "null"]
+        },
+        "fri": {
+          "type": ["string", "null"]
+        },
+        "sat": {
+          "type": ["string", "null"]
+        },
+        "sun": {
+          "type": ["string", "null"]
+        }
+      },
+      "description": "Solo en pulsus-pack/2. Id de un workout o null (libre)."
+    }
   },
-  "anyOf": [{ "required": ["exercises"] }, { "required": ["routines"] }],
+  "anyOf": [
+    {
+      "required": ["exercises"]
+    },
+    {
+      "required": ["routines"]
+    },
+    {
+      "required": ["workouts"]
+    }
+  ],
   "$defs": {
     "id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
       "description": "Minúsculas, números y guiones. Estable: si cambia, Pulsus lo trata como otro ejercicio/rutina."
     },
-    "emoji": { "type": "string", "minLength": 1, "maxLength": 16, "description": "Un solo emoji." },
+    "emoji": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16,
+      "description": "Un solo emoji."
+    },
     "color": {
       "enum": ["red", "orange", "amber", "lime", "green", "teal", "sky", "indigo", "violet", "pink", "slate"]
     },
@@ -29,18 +97,67 @@
       "required": ["id", "name"],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
-        "emoji": { "$ref": "#/$defs/emoji" },
-        "color": { "$ref": "#/$defs/color" },
-        "description": { "type": "string", "maxLength": 1000, "description": "Cómo se hace." },
-        "tips": { "type": "string", "maxLength": 1000, "description": "Claves de técnica." },
-        "easier": { "type": "string", "maxLength": 1000, "description": "Variante más fácil." },
-        "harder": { "type": "string", "maxLength": 1000, "description": "Variante más difícil." },
-        "mode": { "enum": ["time", "reps", "max"], "description": "Modo sugerido al agregarlo a mano en la app." },
-        "seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
-        "reps": { "type": "integer", "minimum": 1, "maximum": 1000 },
-        "perSide": { "type": "boolean" }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "emoji": {
+          "$ref": "#/$defs/emoji"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Cómo se hace."
+        },
+        "tips": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Claves de técnica."
+        },
+        "easier": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Variante más fácil."
+        },
+        "harder": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Variante más difícil."
+        },
+        "mode": {
+          "enum": ["time", "reps", "max"],
+          "description": "Modo sugerido al agregarlo a mano en la app."
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "perSide": {
+          "type": "boolean"
+        },
+        "repPresets": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "maxItems": 6,
+          "description": "Botones rápidos para anotar reps."
+        }
       }
     },
     "routine": {
@@ -48,13 +165,37 @@
       "required": ["id", "name", "blocks"],
       "additionalProperties": false,
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
-        "description": { "type": "string", "maxLength": 300 },
-        "emoji": { "$ref": "#/$defs/emoji" },
-        "color": { "$ref": "#/$defs/color" },
-        "prepSeconds": { "type": "integer", "minimum": 0, "maximum": 300, "description": "Cuenta regresiva inicial. Por defecto 10." },
-        "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/block" } }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "emoji": {
+          "$ref": "#/$defs/emoji"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "prepSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300,
+          "description": "Cuenta regresiva inicial. Por defecto 10."
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        }
       }
     },
     "block": {
@@ -62,8 +203,23 @@
       "required": ["steps"],
       "additionalProperties": false,
       "properties": {
-        "name": { "type": "string", "maxLength": 40 },
-        "steps": { "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/exerciseStep" }, { "$ref": "#/$defs/restStep" }] } }
+        "name": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/exerciseStep"
+              },
+              {
+                "$ref": "#/$defs/restStep"
+              }
+            ]
+          }
+        }
       }
     },
     "exerciseStep": {
@@ -71,24 +227,215 @@
       "required": ["exercise"],
       "additionalProperties": false,
       "properties": {
-        "exercise": { "$ref": "#/$defs/id" },
-        "seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
-        "reps": { "type": "integer", "minimum": 1, "maximum": 1000 },
-        "max": { "const": true },
-        "sets": { "type": "integer", "minimum": 1, "maximum": 20 },
-        "restBetweenSets": { "type": "integer", "minimum": 0, "maximum": 900 },
-        "perSide": { "type": "boolean" },
-        "note": { "type": "string", "maxLength": 120 }
+        "exercise": {
+          "$ref": "#/$defs/id"
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "max": {
+          "const": true
+        },
+        "sets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "restBetweenSets": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 900
+        },
+        "perSide": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120
+        }
       },
-      "oneOf": [{ "required": ["seconds"] }, { "required": ["reps"] }, { "required": ["max"] }]
+      "oneOf": [
+        {
+          "required": ["seconds"]
+        },
+        {
+          "required": ["reps"]
+        },
+        {
+          "required": ["max"]
+        }
+      ]
     },
     "restStep": {
       "type": "object",
       "required": ["rest"],
       "additionalProperties": false,
       "properties": {
-        "rest": { "type": "integer", "minimum": 1, "maximum": 3600 },
-        "label": { "type": "string", "maxLength": 40 }
+        "rest": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 40
+        }
+      }
+    },
+    "workout": {
+      "type": "object",
+      "required": ["id", "name", "blocks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "emoji": {
+          "$ref": "#/$defs/emoji"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/workoutBlock"
+          }
+        }
+      }
+    },
+    "workoutBlock": {
+      "type": "object",
+      "required": ["name", "type", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "role": {
+          "enum": ["main", "optional", "cooldown"]
+        },
+        "type": {
+          "enum": ["free", "timed", "emom", "amrap", "rounds", "intervals"]
+        },
+        "minutes": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 240
+        },
+        "estimatedMinutes": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 240
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "restBetweenRounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 900
+        },
+        "work": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "rest": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600
+        },
+        "note": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/workoutItem"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": ["timed", "emom", "amrap"]
+              }
+            }
+          },
+          "then": {
+            "required": ["minutes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "rounds"
+              }
+            }
+          },
+          "then": {
+            "required": ["rounds"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "intervals"
+              }
+            }
+          },
+          "then": {
+            "required": ["work", "rest", "rounds"]
+          }
+        }
+      ]
+    },
+    "workoutItem": {
+      "type": "object",
+      "required": ["exercise"],
+      "additionalProperties": false,
+      "properties": {
+        "exercise": {
+          "$ref": "#/$defs/id"
+        },
+        "dose": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Texto libre: \"2–3\", \"8 por pierna\", \"30 s\", \"Máx\"."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120
+        }
       }
     }
   }

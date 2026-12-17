@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { expandRoutine, estimateDuration } from '../src/engine/expand'
 import { planImport, validatePack, type Pack } from '../src/pack/pack'
+import { blockFormat, workoutMinutes } from '../src/workout/model'
 
 const file = process.argv[2]
 if (!file) {
@@ -34,7 +35,20 @@ if (errors.length) {
 const pack = data as Pack
 const plan = planImport(pack, [], [])
 const exMap = new Map(plan.exercises.map((e) => [e.id, e]))
-console.log(`✔ ${file} es válido: ${plan.exercises.length} ejercicio(s), ${plan.routines.length} rutina(s).\n`)
+console.log(`✔ ${file} es válido: ${plan.exercises.length} ejercicio(s), ${plan.workouts.length} entrenamiento(s), ${plan.routines.length} rutina(s) por pasos.\n`)
+for (const w of plan.workouts) {
+  const m = workoutMinutes(w)
+  console.log(
+    `  ${w.icon.kind === 'emoji' ? w.icon.value : '·'} ${w.name} — ${w.blocks.length} bloques, ~${m.main} min${m.withOptional > m.main ? ` (+${m.withOptional - m.main} extra)` : ''}`,
+  )
+  for (const b of w.blocks) console.log(`      ${b.role === 'main' ? ' ' : b.role === 'optional' ? '+' : '↓'} ${b.name}: ${blockFormat(b)} · ${b.items.length} ejercicio(s)`)
+}
+if (plan.week)
+  console.log(
+    `\n  Semana: ${Object.entries(plan.week.days)
+      .map(([d, id]) => `${d}=${id ?? '—'}`)
+      .join(' ')}`,
+  )
 for (const r of plan.routines) {
   const segs = expandRoutine(r, exMap)
   const { seconds, manualCount } = estimateDuration(segs)

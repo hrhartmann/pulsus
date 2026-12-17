@@ -1,7 +1,23 @@
 # Pulsus 1.0 — plan
 
-> Borrador del 17-dic-2026. Major version: cambia la arquitectura (Firebase) y la estructura de la app.
-> Las decisiones marcadas con ❓ están pendientes de Hans.
+> 17-dic-2026. Major version: cambia la arquitectura (Firebase) y la estructura de la app.
+
+## Estado
+
+**Hecho (v0.9, en GitHub Pages):** entrenamientos por bloques con sus 6 tipos de timer, Plan semanal, vista general,
+sesión por tarjetas con swipe, anotar reps con botones rápidos editables, "La última vez", historial con calendario
+y evaluación semanal, peso rápido, barra nueva, barra superior sólida, `pulsus-pack/2` y guía para el agente de rutinas.
+
+**Pendiente:** Firebase (Hosting + Firestore + login con Google) y sincronización PC ↔ teléfono; editor de
+entrenamientos dentro de la app (hoy se crean importando paquetes).
+
+**Decisiones de Hans:** barra Historial · Ejercicios · Cuerpo · Plan; semana fija A, B, C, A, B; check por día
+(se marca solo al terminar una sesión); evaluación 0 ⁇ rojo · 1 ? · 2 ⁉ amarillo · 3 ✓ · 4 ! azul · 5+ ‼ celeste;
+anotar reps con valores predeterminados editables; peso pensado para más adelante; proyecto Firebase nuevo.
+El detalle del diseño de bloques viene del documento de requisitos de Hans (no se copió aquí).
+
+---
+
 
 ## 1. Arquitectura
 

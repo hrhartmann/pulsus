@@ -7,6 +7,8 @@ import { exerciseDefaultLabel } from '../lib/labels'
 
 export function ExercisesScreen() {
   const exercises = useLiveQuery(() => db.exercises.orderBy('name').toArray(), [])
+  const workouts = useLiveQuery(() => db.workouts.orderBy('createdAt').toArray(), [])
+  const legacyCount = useLiveQuery(() => db.routines.count(), [])
   const [q, setQ] = useState('')
   const filtered = (exercises ?? []).filter((e) => e.name.toLowerCase().includes(q.toLowerCase()))
 
@@ -22,6 +24,33 @@ export function ExercisesScreen() {
         Ejercicios
       </BigTitle>
       <div className="mx-auto max-w-lg px-4 pt-2">
+        {(workouts?.length ?? 0) > 0 && (
+          <section className="mb-5">
+            <h2 className="mb-2 font-display text-lg font-bold tracking-wide text-muted uppercase">Entrenamientos</h2>
+            <div className="space-y-2">
+              {workouts!.map((w) => (
+                <Link key={w.id} href={`/entreno/${w.id}`} className="press flex items-center gap-3 rounded-2xl bg-surface p-3">
+                  <IconBadge icon={w.icon} colorKey={w.color} size={40} />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-semibold">{w.name}</div>
+                    <div className="truncate text-xs text-muted">{w.blocks.map((b) => b.name).join(' · ')}</div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+        {(legacyCount ?? 0) > 0 && (
+          <Link href="/rutinas-anteriores" className="press mb-5 flex items-center gap-3 rounded-2xl bg-surface-2 p-3">
+            <span className="text-xl">🗂️</span>
+            <span className="flex-1">
+              <span className="block font-semibold">Rutinas anteriores ({legacyCount})</span>
+              <span className="block text-xs text-muted">Las rutinas por pasos de la versión anterior</span>
+            </span>
+            <span className="rotate-180 text-muted">{Ico.back}</span>
+          </Link>
+        )}
+        <h2 className="mb-2 font-display text-lg font-bold tracking-wide text-muted uppercase">Biblioteca</h2>
         {(exercises?.length ?? 0) > 6 && <input className={`${inputCls} mb-3`} placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} />}
         {exercises?.length === 0 && (
           <EmptyState emoji="💪" title="Sin ejercicios">
